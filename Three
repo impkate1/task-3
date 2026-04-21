@@ -1,0 +1,98 @@
+```python
+import numpy as np
+
+def build_max_matrix(n):
+    """Матрица A_ij = max(i, j) (индексы от 1 до n)"""
+    A = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            A[i, j] = max(i+1, j+1)   # +1, потому что в условии i,j начинаются с 1
+    return A
+
+def build_min_matrix(n):
+    """Матрица B_ij = min(i, j) (индексы от 1 до n)"""
+    B = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            B[i, j] = min(i+1, j+1)
+    return B
+
+def power_iteration(A, max_iter=1000, tol=1e-10):
+    """Степенной метод – возвращает (наибольшее собственное значение, собственный вектор)"""
+    n = A.shape[0]
+    # случайный начальный вектор
+    x = np.random.randn(n)
+    x = x / np.linalg.norm(x)
+    
+    eigenvalue_old = 0.0
+    for i in range(max_iter):
+        # умножение матрицы на вектор
+        y = A @ x
+        # оценка собственного значения (отношение Рэлея)
+        eigenvalue = np.dot(x, y) / np.dot(x, x)
+        # нормировка
+        x = y / np.linalg.norm(y)
+        # проверка сходимости
+        if abs(eigenvalue - eigenvalue_old) < tol:
+            break
+        eigenvalue_old = eigenvalue
+    return eigenvalue, x
+
+def inverse_power_iteration(A, max_iter=1000, tol=1e-10):
+    """
+    Обратный степенной метод – возвращает (наименьшее по модулю собственное значение,
+    соответствующий собственный вектор).
+    Решает A x_new = x_old на каждом шаге.
+    """
+    n = A.shape[0]
+    x = np.random.randn(n)
+    x = x / np.linalg.norm(x)
+    
+    eigenvalue_old = 0.0
+    for i in range(max_iter):
+        # решаем A y = x
+        y = np.linalg.solve(A, x)
+        # оценка собственного значения (обратное)
+        eigenvalue = np.dot(x, y) / np.dot(x, x)
+        eigenvalue = 1.0 / eigenvalue if eigenvalue != 0 else np.inf
+        # нормировка
+        x = y / np.linalg.norm(y)
+        if abs(eigenvalue - eigenvalue_old) < tol:
+            break
+        eigenvalue_old = eigenvalue
+    return eigenvalue, x
+
+def print_spectral_bounds(name, matrix):
+    """Вычисляет и печатает границы спектра (максимальное и минимальное) степенным методом"""
+    print(f"\n=== Матрица {name} ===")
+    print("Размер:", matrix.shape[0])
+    
+    # Степенной метод для максимального собственного значения
+    lambda_max, _ = power_iteration(matrix)
+    print(f"Степенной метод (max): {lambda_max:.10f}")
+    
+    # Обратный степенной метод для минимального собственного значения
+    lambda_min, _ = inverse_power_iteration(matrix)
+    print(f"Обратный степенной метод (min): {lambda_min:.10f}")
+    
+    # Для проверки – точные собственные значения (только для небольших матриц!)
+    if matrix.shape[0] <= 10:
+        exact_vals = np.linalg.eigvals(matrix)
+        exact_max = np.max(exact_vals)
+        exact_min = np.min(exact_vals)
+        print(f"Точные значения (numpy): max = {exact_max:.10f}, min = {exact_min:.10f}")
+    else:
+        print("(Точный расчёт пропущен – матрица слишком большая)")
+
+# ======================
+# Основная программа
+# ======================
+if __name__ == "__main__":
+    n = int(input("Введите размер матрицы n (например, 10): "))
+    
+    A = build_max_matrix(n)
+    B = build_min_matrix(n)
+    
+    print_spectral_bounds("A (max(i,j))", A)
+    print_spectral_bounds("B (min(i,j))", B)
+```
